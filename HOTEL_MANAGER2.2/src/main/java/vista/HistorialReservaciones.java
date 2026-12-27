@@ -24,56 +24,69 @@ import java.util.List;
 public class HistorialReservaciones extends JPanel {
 
     private static final String[] COLUMNAS = {
-        "ID", "Huésped", "N° Habitación", "Tipo", "Check-In", "Check-Out", "Horas", "Monto Total", "Estado"
+        "ID", "Huésped", "Hab.", "Tipo", "Check-In", "Check-Out", "Horas", "Monto Total", "Estado"
     };
 
     private JTable tablaHistorial;
     private DefaultTableModel modeloTabla;
     private ReservacionDAO reservacionDAO;
     private JLabel lblTotalIngresos;
+    private JLabel lblTotalReservas;
+    private JLabel lblActivas;
+    private JLabel lblConcluidas;
+    private JLabel lblCanceladas;
     private List<String[]> datosHistorial;
     private double ingresosAcumulados;
 
     public HistorialReservaciones() {
         reservacionDAO = new ReservacionDAO();
 
-        setBackground(new Color(0xF7, 0xF5, 0xF0));
-        setLayout(new BorderLayout(20, 20));
-        setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
+        setBackground(Estilo.FONDO);
+        setLayout(new BorderLayout(0, 16));
+        setBorder(BorderFactory.createEmptyBorder(22, 26, 22, 26));
 
-        JPanel topPanel = new JPanel(new BorderLayout());
-        topPanel.setBackground(Color.WHITE);
-        topPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(0xE2, 0xE8, 0xF0), 1),
-                BorderFactory.createEmptyBorder(15, 20, 15, 20)
-        ));
+        // --- Cabecera ---
+        JPanel topPanel = new JPanel(new BorderLayout(0, 14));
+        topPanel.setOpaque(false);
 
-        JLabel lblTitulo = new JLabel("Historial General y Auditoría de Reservaciones");
-        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        lblTitulo.setForeground(new Color(0x1A, 0x27, 0x44));
-        topPanel.add(lblTitulo, BorderLayout.WEST);
+        JPanel filaCabecera = new JPanel(new BorderLayout(15, 0));
+        filaCabecera.setOpaque(false);
+        filaCabecera.add(Estilo.encabezado("Reportes / Historial",
+                "Historial general y auditoría de reservaciones: ingresos, estados y exportación a CSV."), BorderLayout.WEST);
 
-        lblTotalIngresos = new JLabel("Cargando ingresos...");
-        lblTotalIngresos.setFont(new Font("Segoe UI", Font.BOLD, 15));
-        lblTotalIngresos.setForeground(new Color(0x2E, 0x7D, 0x32));
-
-        JPanel accionesPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        accionesPanel.setOpaque(false);
-        accionesPanel.add(lblTotalIngresos);
-
-        JButton btnDescargar = crearBotonDescarga();
+        JButton btnDescargar = Estilo.dorado("Descargar historial", 186, 42);
         btnDescargar.addActionListener(e -> descargarHistorial());
-        accionesPanel.add(btnDescargar);
-        topPanel.add(accionesPanel, BorderLayout.EAST);
+        JPanel descargaWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        descargaWrap.setOpaque(false);
+        descargaWrap.add(btnDescargar);
+        filaCabecera.add(descargaWrap, BorderLayout.EAST);
+        topPanel.add(filaCabecera, BorderLayout.NORTH);
 
+        // --- Métricas ---
+        JPanel metricas = new JPanel(new GridLayout(1, 4, 14, 0));
+        metricas.setOpaque(false);
+
+        lblTotalIngresos = new JLabel("$0.00");
+        metricas.add(tarjetaIngresos(lblTotalIngresos));
+
+        lblTotalReservas = new JLabel("0");
+        lblCanceladas = new JLabel("Incluye canceladas");
+        metricas.add(tarjetaMetrica("Reservaciones totales", lblTotalReservas, lblCanceladas, "reserva",
+                new Color(0x1D4ED8), new Color(0xE8F0FE)));
+
+        lblActivas = new JLabel("0");
+        metricas.add(tarjetaMetrica("Activas", lblActivas, new JLabel("En curso ahora mismo"), "check",
+                new Color(0x15803D), new Color(0xE6F5EB)));
+
+        lblConcluidas = new JLabel("0");
+        metricas.add(tarjetaMetrica("Concluidas", lblConcluidas, new JLabel("Estancias finalizadas"), "reporte",
+                new Color(0x9A7420), new Color(0xF8F1E1)));
+
+        topPanel.add(metricas, BorderLayout.CENTER);
         add(topPanel, BorderLayout.NORTH);
 
-        JPanel mainCard = new JPanel(new BorderLayout());
-        mainCard.setBackground(Color.WHITE);
-        mainCard.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(0xE2, 0xE8, 0xF0), 1),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        ));
+        // --- Tabla ---
+        Estilo.PanelRedondo mainCard = Estilo.tarjeta(new BorderLayout(), 16, 18);
 
         modeloTabla = new DefaultTableModel(COLUMNAS, 0) {
             @Override
@@ -81,26 +94,114 @@ public class HistorialReservaciones extends JPanel {
         };
 
         tablaHistorial = new JTable(modeloTabla);
-        tablaHistorial.setRowHeight(30);
-        tablaHistorial.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        tablaHistorial.getTableHeader().setBackground(new Color(0x1A, 0x27, 0x44));
-        tablaHistorial.getTableHeader().setForeground(Color.WHITE);
+        Estilo.estilizarTabla(tablaHistorial, new int[]{
+            SwingConstants.CENTER, SwingConstants.LEFT, SwingConstants.CENTER, SwingConstants.LEFT,
+            SwingConstants.LEFT, SwingConstants.LEFT, SwingConstants.CENTER, SwingConstants.RIGHT, SwingConstants.LEFT
+        });
+        Estilo.pildora(tablaHistorial, 8, "estado");
+        int[] anchos = {48, 236, 62, 92, 126, 126, 62, 114, 104};
+        for (int i = 0; i < anchos.length; i++) {
+            tablaHistorial.getColumnModel().getColumn(i).setPreferredWidth(anchos[i]);
+        }
 
         JScrollPane scroll = new JScrollPane(tablaHistorial);
+        Estilo.estilizarScroll(scroll);
         mainCard.add(scroll, BorderLayout.CENTER);
         add(mainCard, BorderLayout.CENTER);
 
         cargarHistorialCompleto();
     }
 
+    private JPanel tarjetaIngresos(JLabel valor) {
+        JPanel card = new JPanel(new BorderLayout()) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setPaint(new GradientPaint(0, 0, new Color(0x101E33), getWidth(), getHeight(), new Color(0x203B5F)));
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 18, 18);
+                g2.setColor(new Color(201, 160, 68, 70));
+                g2.setStroke(new BasicStroke(12f));
+                g2.drawOval(getWidth() - 62, -44, 104, 104);
+                g2.dispose();
+            }
+        };
+        card.setOpaque(false);
+        card.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
+
+        JPanel top = new JPanel(new BorderLayout());
+        top.setOpaque(false);
+        JLabel t = new JLabel("INGRESOS BRUTOS");
+        t.setFont(Estilo.negrita(10.5f));
+        t.setForeground(new Color(0xE2BE69));
+        top.add(t, BorderLayout.WEST);
+        card.add(top, BorderLayout.NORTH);
+
+        valor.setFont(Estilo.titulo(28f));
+        valor.setForeground(Color.WHITE);
+        valor.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0));
+        card.add(valor, BorderLayout.CENTER);
+
+        JLabel detalle = new JLabel("Sin reservaciones canceladas");
+        detalle.setFont(Estilo.regular(11.8f));
+        detalle.setForeground(new Color(0xB9C7D9));
+        card.add(detalle, BorderLayout.SOUTH);
+        return card;
+    }
+
+    private JPanel tarjetaMetrica(String titulo, JLabel valor, JLabel detalle, String icono, Color fg, Color bg) {
+        Estilo.PanelRedondo card = Estilo.tarjeta(new BorderLayout(), 16, 18);
+        JPanel top = new JPanel(new BorderLayout(8, 0));
+        top.setOpaque(false);
+        JLabel t = new JLabel(titulo.toUpperCase());
+        t.setFont(Estilo.negrita(10.5f));
+        t.setForeground(Estilo.MUTED);
+        top.add(t, BorderLayout.WEST);
+        JPanel iconoWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        iconoWrap.setOpaque(false);
+        iconoWrap.add(Estilo.cuadroIcono(icono, fg, bg, 34));
+        top.add(iconoWrap, BorderLayout.EAST);
+        card.add(top, BorderLayout.NORTH);
+
+        valor.setFont(Estilo.titulo(28f));
+        valor.setForeground(Estilo.TEXTO);
+        valor.setBorder(BorderFactory.createEmptyBorder(4, 0, 0, 0));
+        card.add(valor, BorderLayout.CENTER);
+
+        detalle.setFont(Estilo.regular(11.8f));
+        detalle.setForeground(Estilo.MUTED);
+        card.add(detalle, BorderLayout.SOUTH);
+        return card;
+    }
+
     private void cargarHistorialCompleto() {
         modeloTabla.setRowCount(0);
         datosHistorial = reservacionDAO.obtenerReservacionesDetalladas();
         ingresosAcumulados = 0;
+        int activas = 0;
+        int concluidas = 0;
+        int canceladas = 0;
+        int total = 0;
 
         if (datosHistorial != null) {
             for (String[] fila : datosHistorial) {
-                modeloTabla.addRow(fila);
+                modeloTabla.addRow(new Object[]{
+                    fila[0], fila[1], fila[2], fila[3],
+                    Estilo.fechaCorta(fila[4]), Estilo.fechaCorta(fila[5]),
+                    Estilo.horas(fila[6]), Estilo.dinero(fila[7]), fila[8]
+                });
+                total++;
+                String estado = fila[8] == null ? "" : fila[8].trim();
+                if (estado.equalsIgnoreCase("Activa")) {
+                    activas++;
+                } else if (estado.equalsIgnoreCase("Concluida")) {
+                    concluidas++;
+                } else if (estado.equalsIgnoreCase("Cancelada")) {
+                    canceladas++;
+                }
+                if (estado.equalsIgnoreCase("Cancelada")) {
+                    continue;
+                }
                 try {
                     double monto = Double.parseDouble(fila[7]);
                     ingresosAcumulados += monto;
@@ -110,27 +211,11 @@ public class HistorialReservaciones extends JPanel {
             }
         }
 
-        lblTotalIngresos.setText("Ingresos Brutos Acumulados: $" + ingresosAcumulados);
-    }
-
-    private JButton crearBotonDescarga() {
-        JButton btn = new JButton("Descargar Historial") {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2d = (Graphics2D) g;
-                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2d.setColor(new Color(0x1A, 0x27, 0x44));
-                g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                super.paintComponent(g);
-            }
-        };
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btn.setForeground(Color.WHITE);
-        btn.setContentAreaFilled(false);
-        btn.setBorderPainted(false);
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.setPreferredSize(new Dimension(190, 36));
-        return btn;
+        lblTotalIngresos.setText(Estilo.dinero(ingresosAcumulados));
+        lblTotalReservas.setText(String.valueOf(total));
+        lblCanceladas.setText(canceladas + (canceladas == 1 ? " cancelada" : " canceladas"));
+        lblActivas.setText(String.valueOf(activas));
+        lblConcluidas.setText(String.valueOf(concluidas));
     }
 
     private void descargarHistorial() {

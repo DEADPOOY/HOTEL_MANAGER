@@ -22,14 +22,15 @@ public class Reservaciones extends JPanel {
     private DefaultTableModel modeloTabla;
     private ReservacionDAO reservacionDAO;
     private List<String[]> registrosActuales;
+    private JLabel lblConteo;
 
     public Reservaciones(Usuario usuario) {
         // 1. Inicializar el DAO e interfaz básica
         this.reservacionDAO = new ReservacionDAO();
 
-        setBackground(new Color(0xF7, 0xF5, 0xF0));
-        setLayout(new BorderLayout(20, 20));
-        setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
+        setBackground(Estilo.FONDO);
+        setLayout(new BorderLayout(0, 16));
+        setBorder(BorderFactory.createEmptyBorder(22, 26, 22, 26));
 
         // 2. CONSTRUIR EL MODELO Y LAS COLUMNAS PRIMERO (Crítico para evitar NullPointerException)
         String[] columnas = {"N°", "Huésped", "Habitación", "Tipo", "Inicio", "Fin", "Horas", "Total", "Estado"};
@@ -39,44 +40,73 @@ public class Reservaciones extends JPanel {
         };
 
         tablaReservas = new JTable(modeloTabla);
-        tablaReservas.setRowHeight(30);
-        tablaReservas.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        tablaReservas.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 14));
-        tablaReservas.getTableHeader().setBackground(new Color(0x1A, 0x27, 0x44));
-        tablaReservas.getTableHeader().setForeground(Color.WHITE);
-        tablaReservas.getTableHeader().setReorderingAllowed(false);
+        Estilo.estilizarTabla(tablaReservas, new int[]{
+            SwingConstants.CENTER, SwingConstants.LEFT, SwingConstants.CENTER, SwingConstants.LEFT,
+            SwingConstants.LEFT, SwingConstants.LEFT, SwingConstants.CENTER, SwingConstants.RIGHT, SwingConstants.LEFT
+        });
+        Estilo.pildora(tablaReservas, 8, "estado");
+        int[] anchos = {46, 220, 90, 96, 132, 132, 64, 104, 104};
+        for (int i = 0; i < anchos.length; i++) {
+            tablaReservas.getColumnModel().getColumn(i).setPreferredWidth(anchos[i]);
+        }
 
-        // 3. Crear paneles de la interfaz (Superior)
-        JPanel topPanel = new JPanel(new BorderLayout());
+        // 3. Encabezado de la página
+        JPanel topPanel = new JPanel(new BorderLayout(15, 0));
         topPanel.setOpaque(false);
 
-        JButton btnNueva = crearBotonPremium("Nueva Reservación", new Color(0xC9, 0xA8, 0x4C));
+        JPanel titulos = new JPanel();
+        titulos.setOpaque(false);
+        titulos.setLayout(new BoxLayout(titulos, BoxLayout.Y_AXIS));
+        JPanel filaTitulo = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        filaTitulo.setOpaque(false);
+        JLabel titulo = Estilo.titulo("Reservaciones activas");
+        filaTitulo.add(titulo);
+        lblConteo = Estilo.pildora("0", new Color(0x8A6A1F), Estilo.GOLD_SUAVE);
+        filaTitulo.add(Box.createHorizontalStrut(10));
+        filaTitulo.add(lblConteo);
+        filaTitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel subtitulo = Estilo.subtitulo("Estancias en curso; puedes registrar una nueva o cancelar una seleccionada.");
+        subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titulos.add(filaTitulo);
+        titulos.add(Box.createVerticalStrut(4));
+        titulos.add(subtitulo);
+        topPanel.add(titulos, BorderLayout.WEST);
+
+        JButton btnNueva = Estilo.dorado("+   Nueva reservación", 196, 42);
         btnNueva.addActionListener(e -> {
             CrearReservacion dialog = new CrearReservacion((Frame) SwingUtilities.getWindowAncestor(this));
             dialog.setVisible(true);
             cargarDatos();
         });
-        topPanel.add(btnNueva, BorderLayout.EAST);
+        JPanel accionWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        accionWrap.setOpaque(false);
+        accionWrap.add(btnNueva);
+        topPanel.add(accionWrap, BorderLayout.EAST);
         add(topPanel, BorderLayout.NORTH);
 
-        // 4. Panel central contenedor de la tabla
-        JPanel tableCard = new JPanel(new BorderLayout());
-        tableCard.setBackground(Color.WHITE);
-        tableCard.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(0xE2, 0xE8, 0xF0), 1),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        ));
+        // 4. Tarjeta central contenedora de la tabla
+        Estilo.PanelRedondo tableCard = Estilo.tarjeta(new BorderLayout(), 16, 18);
 
         JScrollPane scroll = new JScrollPane(tablaReservas);
+        Estilo.estilizarScroll(scroll);
         tableCard.add(scroll, BorderLayout.CENTER);
 
-        // 5. Panel inferior con botones de acción
-        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
+        // 5. Pie de la tarjeta con botones de acción
+        JPanel bottomPanel = new JPanel(new BorderLayout());
         bottomPanel.setOpaque(false);
+        bottomPanel.setBorder(BorderFactory.createEmptyBorder(14, 0, 0, 0));
 
-        JButton btnCancelar = crearBotonPremium("Cancelar Reserva Seleccionada", new Color(0xE7, 0x4C, 0x3C));
+        JLabel lblHint = new JLabel("Selecciona una fila de la tabla para habilitar la cancelación.");
+        lblHint.setFont(Estilo.regular(12f));
+        lblHint.setForeground(Estilo.MUTED);
+        bottomPanel.add(lblHint, BorderLayout.WEST);
+
+        JButton btnCancelar = Estilo.peligro("Cancelar reserva seleccionada", 240, 38);
         btnCancelar.addActionListener(e -> cancelarReserva());
-        bottomPanel.add(btnCancelar);
+        JPanel cancelarWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        cancelarWrap.setOpaque(false);
+        cancelarWrap.add(btnCancelar);
+        bottomPanel.add(cancelarWrap, BorderLayout.EAST);
 
         tableCard.add(bottomPanel, BorderLayout.SOUTH);
         add(tableCard, BorderLayout.CENTER);
@@ -92,14 +122,22 @@ public class Reservaciones extends JPanel {
 
         modeloTabla.setRowCount(0);
         registrosActuales = reservacionDAO.obtenerVistaTabla("Activa");
-        
+
         if (registrosActuales != null) {
             for (String[] fila : registrosActuales) {
-                Object[] filaVisual = {fila[0], fila[1], fila[2], fila[3], fila[4], fila[5], fila[6], fila[7], fila[8]};
+                Object[] filaVisual = {
+                    fila[0], fila[1], fila[2], fila[3],
+                    Estilo.fechaCorta(fila[4]), Estilo.fechaCorta(fila[5]),
+                    Estilo.horas(fila[6]), Estilo.dinero(fila[7]), fila[8]
+                };
                 modeloTabla.addRow(filaVisual);
             }
         }
-        
+        if (lblConteo != null) {
+            int n = registrosActuales != null ? registrosActuales.size() : 0;
+            lblConteo.setText(n + (n == 1 ? " activa" : " activas"));
+        }
+
         revalidate();
         repaint();
     }
@@ -110,10 +148,10 @@ public class Reservaciones extends JPanel {
             JOptionPane.showMessageDialog(this, "Seleccione una reservación de la lista.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        
+
         int idReal = Integer.parseInt(registrosActuales.get(filaSeleccionada)[9]);
         String huesped = modeloTabla.getValueAt(filaSeleccionada, 1).toString();
-        
+
         int conf = JOptionPane.showConfirmDialog(this, "¿Seguro de cancelar la reservación de " + huesped + "?", "Confirmar", JOptionPane.YES_NO_OPTION);
         if (conf == JOptionPane.YES_OPTION) {
             if (reservacionDAO.cancelar(idReal)) {
@@ -121,25 +159,5 @@ public class Reservaciones extends JPanel {
                 cargarDatos();
             }
         }
-    }
-
-    private JButton crearBotonPremium(String texto, Color fondo) {
-        JButton btn = new JButton(texto) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2d = (Graphics2D) g;
-                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2d.setColor(fondo);
-                g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                super.paintComponent(g);
-            }
-        };
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btn.setForeground(Color.WHITE);
-        btn.setContentAreaFilled(false);
-        btn.setBorderPainted(false);
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.setPreferredSize(new Dimension(220, 38));
-        return btn;
     }
 }

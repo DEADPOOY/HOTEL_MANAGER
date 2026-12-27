@@ -25,26 +25,44 @@ public class Clientes extends JPanel {
     private ClienteDAO clienteDAO;
     private List<Cliente> listaInterna;
     private JTextField txtBuscar;
+    private JLabel lblConteo;
 
     public Clientes() {
         clienteDAO = new ClienteDAO();
-        setBackground(new Color(0xF7, 0xF5, 0xF0));
-        setLayout(new BorderLayout(20, 20));
-        setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
+        setBackground(Estilo.FONDO);
+        setLayout(new BorderLayout(0, 16));
+        setBorder(BorderFactory.createEmptyBorder(22, 26, 22, 26));
 
+        // Cabecera de página
         JPanel topPanel = new JPanel(new BorderLayout(15, 0));
         topPanel.setOpaque(false);
+        topPanel.add(Estilo.encabezado("Huéspedes",
+                "Directorio de clientes registrados; busca por nombre o número de teléfono."), BorderLayout.WEST);
 
+        JButton btnNuevo = Estilo.dorado("+   Nuevo huésped", 176, 42);
+        btnNuevo.addActionListener(e -> {
+            CrearCliente dialog = new CrearCliente((Frame) SwingUtilities.getWindowAncestor(this));
+            dialog.setVisible(true);
+            cargarClientes();
+        });
+        JPanel nuevoWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        nuevoWrap.setOpaque(false);
+        nuevoWrap.add(btnNuevo);
+        topPanel.add(nuevoWrap, BorderLayout.EAST);
+        add(topPanel, BorderLayout.NORTH);
+
+        // Tarjeta con buscador + tabla
+        Estilo.PanelRedondo mainCard = Estilo.tarjeta(new BorderLayout(0, 10), 16, 18);
+
+        JPanel barra = new JPanel(new BorderLayout(12, 0));
+        barra.setOpaque(false);
         JPanel filtrosPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         filtrosPanel.setOpaque(false);
+        filtrosPanel.add(Estilo.etiqueta("Buscar"));
 
-        JLabel lblBuscar = new JLabel("Buscar:");
-        lblBuscar.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblBuscar.setForeground(new Color(0x1A, 0x27, 0x44));
-        filtrosPanel.add(lblBuscar);
-
-        txtBuscar = new JTextField(18);
-        txtBuscar.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        txtBuscar = new JTextField(22);
+        Estilo.campo(txtBuscar);
+        txtBuscar.setPreferredSize(new Dimension(300, 38));
         txtBuscar.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) { cargarClientes(); }
@@ -54,54 +72,34 @@ public class Clientes extends JPanel {
             public void changedUpdate(DocumentEvent e) { cargarClientes(); }
         });
         filtrosPanel.add(txtBuscar);
+        barra.add(filtrosPanel, BorderLayout.WEST);
 
-        topPanel.add(filtrosPanel, BorderLayout.WEST);
-
-        JButton btnNuevo = new JButton("Nuevo Huésped") {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2d = (Graphics2D) g;
-                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2d.setColor(new Color(0xC9, 0xA8, 0x4C));
-                g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                super.paintComponent(g);
-            }
-        };
-        btnNuevo.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnNuevo.setForeground(Color.WHITE);
-        btnNuevo.setContentAreaFilled(false);
-        btnNuevo.setBorderPainted(false);
-        btnNuevo.setPreferredSize(new Dimension(180, 38));
-        btnNuevo.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnNuevo.addActionListener(e -> {
-            CrearCliente dialog = new CrearCliente((Frame) SwingUtilities.getWindowAncestor(this));
-            dialog.setVisible(true);
-            cargarClientes();
-        });
-        topPanel.add(btnNuevo, BorderLayout.EAST);
-        add(topPanel, BorderLayout.NORTH);
-
-        JPanel mainCard = new JPanel(new BorderLayout());
-        mainCard.setBackground(Color.WHITE);
-        mainCard.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(0xE2, 0xE8, 0xF0), 1),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        ));
+        lblConteo = new JLabel("");
+        lblConteo.setFont(Estilo.negrita(12f));
+        lblConteo.setForeground(Estilo.MUTED);
+        JPanel conteoWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 8));
+        conteoWrap.setOpaque(false);
+        conteoWrap.add(lblConteo);
+        barra.add(conteoWrap, BorderLayout.EAST);
+        mainCard.add(barra, BorderLayout.NORTH);
 
         // Columnas limpias sin ID Cliente expuesto
-        String[] columnas = {"N°", "Nombre Completo", "Teléfono"};
+        String[] columnas = {"N°", "Nombre completo", "Teléfono"};
         modeloTabla = new DefaultTableModel(columnas, 0) {
             @Override
             public boolean isCellEditable(int r, int c) { return false; }
         };
 
         tablaClientes = new JTable(modeloTabla);
-        tablaClientes.setRowHeight(30);
-        tablaClientes.getTableHeader().setReorderingAllowed(false); // Bloqueado
-        tablaClientes.getTableHeader().setBackground(new Color(0x1A, 0x27, 0x44));
-        tablaClientes.getTableHeader().setForeground(Color.WHITE);
+        Estilo.estilizarTabla(tablaClientes, new int[]{
+            SwingConstants.CENTER, SwingConstants.LEFT, SwingConstants.LEFT
+        });
+        tablaClientes.getColumnModel().getColumn(0).setPreferredWidth(60);
+        tablaClientes.getColumnModel().getColumn(1).setPreferredWidth(520);
+        tablaClientes.getColumnModel().getColumn(2).setPreferredWidth(240);
 
         JScrollPane scroll = new JScrollPane(tablaClientes);
+        Estilo.estilizarScroll(scroll);
         mainCard.add(scroll, BorderLayout.CENTER);
         add(mainCard, BorderLayout.CENTER);
 
@@ -110,10 +108,10 @@ public class Clientes extends JPanel {
 
     private void cargarClientes() {
         modeloTabla.setRowCount(0);
-        
+
         listaInterna = clienteDAO.obtenerTodos();
         String busqueda = txtBuscar.getText().trim().toLowerCase();
-        
+
         int index = 1;
         for (Cliente c : listaInterna) {
             if (!busqueda.isEmpty()) {
@@ -126,11 +124,16 @@ public class Clientes extends JPanel {
 
             Object[] fila = {
                 index,
-                c.getNomCliente(),  
+                c.getNomCliente(),
                 c.getNumCliente()
             };
             modeloTabla.addRow(fila);
             index++;
+        }
+        if (lblConteo != null) {
+            int mostrados = index - 1;
+            int total = listaInterna != null ? listaInterna.size() : 0;
+            lblConteo.setText(mostrados + " de " + total + (total == 1 ? " huésped" : " huéspedes"));
         }
     }
 }

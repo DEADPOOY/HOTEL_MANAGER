@@ -21,75 +21,82 @@ public class ControlUsuarios extends JPanel {
     private JTable tablaUsuarios;
     private DefaultTableModel modeloTabla;
     private UsuarioDAO usuarioDAO;
+    private JLabel lblConteo;
 
     public ControlUsuarios() {
         usuarioDAO = new UsuarioDAO();
 
-        setBackground(new Color(0xF7, 0xF5, 0xF0));
-        setLayout(new BorderLayout(20, 20));
-        setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
+        setBackground(Estilo.FONDO);
+        setLayout(new BorderLayout(0, 16));
+        setBorder(BorderFactory.createEmptyBorder(22, 26, 22, 26));
 
-        // Barra superior de acciones
-        JPanel topPanel = new JPanel(new BorderLayout());
+        // Cabecera de página
+        JPanel topPanel = new JPanel(new BorderLayout(15, 0));
         topPanel.setOpaque(false);
+        topPanel.add(Estilo.encabezado("Personal / Usuarios",
+                "Cuentas con acceso al sistema. Los usuarios nuevos cambian su contraseña en el primer ingreso."), BorderLayout.WEST);
 
-        JButton btnNuevo = new JButton("Registrar Nuevo Usuario") {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2d = (Graphics2D) g;
-                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2d.setColor(new Color(0xC9, 0xA8, 0x4C));
-                g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                super.paintComponent(g);
-            }
-        };
-        btnNuevo.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnNuevo.setForeground(Color.WHITE);
-        btnNuevo.setContentAreaFilled(false);
-        btnNuevo.setBorderPainted(false);
-        btnNuevo.setPreferredSize(new Dimension(200, 38));
-        btnNuevo.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        JButton btnNuevo = Estilo.dorado("+   Registrar usuario", 190, 42);
         btnNuevo.addActionListener(e -> {
             CrearUsuario dial = new CrearUsuario((Frame) SwingUtilities.getWindowAncestor(this));
             dial.setVisible(true);
             cargarDatos();
         });
-
-        topPanel.add(btnNuevo, BorderLayout.EAST);
+        JPanel nuevoWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        nuevoWrap.setOpaque(false);
+        nuevoWrap.add(btnNuevo);
+        topPanel.add(nuevoWrap, BorderLayout.EAST);
         add(topPanel, BorderLayout.NORTH);
 
         // Card contenedora de la Tabla
-        JPanel tableCard = new JPanel(new BorderLayout());
-        tableCard.setBackground(Color.WHITE);
-        tableCard.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(0xE2, 0xE8, 0xF0), 1),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        ));
+        Estilo.PanelRedondo tableCard = Estilo.tarjeta(new BorderLayout(0, 10), 16, 18);
 
-        String[] columnas = {"ID Usuario", "Nombre de Usuario", "Rol Asignado", "Primer Login"};
+        JPanel barra = new JPanel(new BorderLayout());
+        barra.setOpaque(false);
+        lblConteo = new JLabel("");
+        lblConteo.setFont(Estilo.negrita(12f));
+        lblConteo.setForeground(Estilo.MUTED);
+        barra.add(lblConteo, BorderLayout.WEST);
+        tableCard.add(barra, BorderLayout.NORTH);
+
+        String[] columnas = {"ID Usuario", "Nombre de usuario", "Rol asignado", "Primer login"};
         modeloTabla = new DefaultTableModel(columnas, 0) {
             @Override
             public boolean isCellEditable(int r, int c) { return false; }
         };
 
         tablaUsuarios = new JTable(modeloTabla);
-        tablaUsuarios.setRowHeight(30);
-        tablaUsuarios.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        tablaUsuarios.getTableHeader().setBackground(new Color(0x1A, 0x27, 0x44));
-        tablaUsuarios.getTableHeader().setForeground(Color.WHITE);
+        Estilo.estilizarTabla(tablaUsuarios, new int[]{
+            SwingConstants.CENTER, SwingConstants.LEFT, SwingConstants.LEFT, SwingConstants.LEFT
+        });
+        Estilo.pildora(tablaUsuarios, 2, "rol");
+        Estilo.pildora(tablaUsuarios, 3, "login");
+        tablaUsuarios.getColumnModel().getColumn(0).setPreferredWidth(90);
+        tablaUsuarios.getColumnModel().getColumn(1).setPreferredWidth(260);
+        tablaUsuarios.getColumnModel().getColumn(2).setPreferredWidth(180);
+        tablaUsuarios.getColumnModel().getColumn(3).setPreferredWidth(160);
 
         JScrollPane scroll = new JScrollPane(tablaUsuarios);
+        Estilo.estilizarScroll(scroll);
         tableCard.add(scroll, BorderLayout.CENTER);
 
         // Barra inferior para la eliminación de usuarios
-        JPanel botPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel botPanel = new JPanel(new BorderLayout());
         botPanel.setOpaque(false);
-        
-        JButton btnEliminar = new JButton("Eliminar Seleccionado");
-        btnEliminar.setForeground(new Color(0xE7, 0x4C, 0x3C));
+        botPanel.setBorder(BorderFactory.createEmptyBorder(12, 0, 0, 0));
+
+        JLabel lblHint = new JLabel("Selecciona un usuario para revocar su acceso al sistema.");
+        lblHint.setFont(Estilo.regular(12f));
+        lblHint.setForeground(Estilo.MUTED);
+        botPanel.add(lblHint, BorderLayout.WEST);
+
+        JButton btnEliminar = Estilo.peligro("Eliminar seleccionado", 196, 38);
         btnEliminar.addActionListener(e -> eliminarUsuario());
-        botPanel.add(btnEliminar);
-        
+        JPanel eliminarWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        eliminarWrap.setOpaque(false);
+        eliminarWrap.add(btnEliminar);
+        botPanel.add(eliminarWrap, BorderLayout.EAST);
+
         tableCard.add(botPanel, BorderLayout.SOUTH);
         add(tableCard, BorderLayout.CENTER);
 
@@ -101,8 +108,12 @@ public class ControlUsuarios extends JPanel {
         List<Usuario> lista = usuarioDAO.obtenerTodos();
         for (Usuario u : lista) {
             modeloTabla.addRow(new Object[]{
-                u.getIdUsuario(), u.getNombre(), u.getRol(), (u.getPrimerLogin() == 1 ? "Sí" : "No")
+                u.getIdUsuario(), u.getNombre(), u.getRol(), (u.getPrimerLogin() == 1 ? "Pendiente" : "Activo")
             });
+        }
+        if (lblConteo != null) {
+            int n = lista != null ? lista.size() : 0;
+            lblConteo.setText(n + (n == 1 ? " usuario registrado" : " usuarios registrados"));
         }
     }
 

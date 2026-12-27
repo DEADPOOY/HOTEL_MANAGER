@@ -23,27 +23,48 @@ public class Habitaciones extends JPanel {
     private JTextField txtBuscarNumero;
     private JComboBox<String> cbFiltroPiso;
     private JComboBox<String> cbFiltroEstado;
-    
+    private JLabel lblConteo;
+    private JScrollPane scroll;
+
     public Habitaciones() {
         habitacionDAO = new HabitacionDAO();
-        
-        setBackground(new Color(0xF7, 0xF5, 0xF0));
-        setLayout(new BorderLayout(20, 20));
-        setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
 
-        JPanel topPanel = new JPanel(new BorderLayout(15, 0));
+        setBackground(Estilo.FONDO);
+        setLayout(new BorderLayout(0, 16));
+        setBorder(BorderFactory.createEmptyBorder(22, 26, 22, 26));
+
+        // --- Cabecera + filtros ---
+        JPanel topPanel = new JPanel(new BorderLayout(0, 14));
         topPanel.setOpaque(false);
 
+        JPanel filaCabecera = new JPanel(new BorderLayout(15, 0));
+        filaCabecera.setOpaque(false);
+        filaCabecera.add(Estilo.encabezado("Habitaciones",
+                "Consulta disponibilidad, precios y gestiona el estado de cada habitación."), BorderLayout.WEST);
+
+        JButton btnNueva = Estilo.dorado("+   Nueva habitación", 188, 42);
+        btnNueva.addActionListener(e -> {
+            CrearHabitacion dial = new CrearHabitacion((Frame) SwingUtilities.getWindowAncestor(this));
+            dial.setVisible(true);
+            cargarFiltroPisos();
+            refrescarGrid();
+        });
+        JPanel nuevaWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        nuevaWrap.setOpaque(false);
+        nuevaWrap.add(btnNueva);
+        filaCabecera.add(nuevaWrap, BorderLayout.EAST);
+        topPanel.add(filaCabecera, BorderLayout.NORTH);
+
+        Estilo.PanelRedondo filtrosCard = Estilo.tarjeta(new BorderLayout(12, 0), 12, 16);
         JPanel filtrosPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         filtrosPanel.setOpaque(false);
 
-        JLabel lblBuscar = new JLabel("Buscar N°:");
-        lblBuscar.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblBuscar.setForeground(new Color(0x1A, 0x27, 0x44));
+        JLabel lblBuscar = Estilo.etiqueta("Buscar N°");
         filtrosPanel.add(lblBuscar);
 
-        txtBuscarNumero = new JTextField(12);
-        txtBuscarNumero.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        txtBuscarNumero = new JTextField(11);
+        Estilo.campo(txtBuscarNumero);
+        txtBuscarNumero.setPreferredSize(new Dimension(150, 38));
         txtBuscarNumero.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) { refrescarGrid(); }
@@ -54,59 +75,57 @@ public class Habitaciones extends JPanel {
         });
         filtrosPanel.add(txtBuscarNumero);
 
-        JLabel lblPiso = new JLabel("Piso:");
-        lblPiso.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblPiso.setForeground(new Color(0x1A, 0x27, 0x44));
+        JLabel lblPiso = Estilo.etiqueta("Piso");
+        lblPiso.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 0));
         filtrosPanel.add(lblPiso);
 
         cbFiltroPiso = new JComboBox<>();
-        cbFiltroPiso.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        Estilo.combo(cbFiltroPiso);
+        cbFiltroPiso.setPreferredSize(new Dimension(168, 38));
         cbFiltroPiso.addActionListener(e -> refrescarGrid());
         filtrosPanel.add(cbFiltroPiso);
 
-        JLabel lblEstado = new JLabel("Estado:");
-        lblEstado.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblEstado.setForeground(new Color(0x1A, 0x27, 0x44));
+        JLabel lblEstado = Estilo.etiqueta("Estado");
+        lblEstado.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 0));
         filtrosPanel.add(lblEstado);
 
         cbFiltroEstado = new JComboBox<>(new String[]{
-                TODOS_LOS_ESTADOS, "Disponible", "Ocupada", "Mantenimiento"
+                TODOS_LOS_ESTADOS, "Disponible", "Ocupada", "Limpieza", "Mantenimiento"
         });
-        cbFiltroEstado.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        Estilo.combo(cbFiltroEstado);
+        cbFiltroEstado.setPreferredSize(new Dimension(196, 38));
         cbFiltroEstado.addActionListener(e -> refrescarGrid());
         filtrosPanel.add(cbFiltroEstado);
 
-        JPanel accionesPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        accionesPanel.setOpaque(false);
+        filtrosCard.add(filtrosPanel, BorderLayout.CENTER);
 
-        JButton btnRecargar = crearBotonAccion("Recargar", new Color(0x1A, 0x27, 0x44), 130);
+        JPanel accionesPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        accionesPanel.setOpaque(false);
+        lblConteo = new JLabel("");
+        lblConteo.setFont(Estilo.negrita(11.5f));
+        lblConteo.setForeground(Estilo.MUTED);
+        accionesPanel.add(lblConteo);
+        JButton btnRecargar = Estilo.fantasma("Recargar", 104, 38);
         btnRecargar.addActionListener(e -> {
             cargarFiltroPisos();
             refrescarGrid();
         });
-
-        JButton btnNueva = crearBotonAccion("Nueva Habitación", new Color(0xC9, 0xA8, 0x4C), 180);
-        btnNueva.addActionListener(e -> {
-            CrearHabitacion dial = new CrearHabitacion((Frame) SwingUtilities.getWindowAncestor(this));
-            dial.setVisible(true);
-            cargarFiltroPisos();
-            refrescarGrid();
-        });
-
         accionesPanel.add(btnRecargar);
-        accionesPanel.add(btnNueva);
-        topPanel.add(filtrosPanel, BorderLayout.WEST);
-        topPanel.add(accionesPanel, BorderLayout.EAST);
+        filtrosCard.add(accionesPanel, BorderLayout.EAST);
+
+        topPanel.add(filtrosCard, BorderLayout.CENTER);
         add(topPanel, BorderLayout.NORTH);
 
-        gridPanel = new JPanel(new GridLayout(0, 4, 20, 20));
+        // --- Rejilla de habitaciones ---
+        gridPanel = new JPanel(new GridLayout(0, 4, 16, 16));
         gridPanel.setOpaque(false);
 
-        JScrollPane scroll = new JScrollPane(gridPanel);
-        scroll.setBorder(null);
-        scroll.setOpaque(false);
-        scroll.getViewport().setOpaque(false);
-
+        scroll = new JScrollPane(gridPanel);
+        Estilo.estilizarScroll(scroll);
+        scroll.getViewport().setBackground(Estilo.FONDO);
+        scroll.setBackground(Estilo.FONDO);
+        scroll.getVerticalScrollBar().setUnitIncrement(22);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
         add(scroll, BorderLayout.CENTER);
 
         cargarFiltroPisos();
@@ -162,69 +181,106 @@ public class Habitaciones extends JPanel {
                 continue;
             }
             coincidencias++;
-            JPanel card = new JPanel(new BorderLayout(10, 10));
-            card.setBackground(Color.WHITE);
-            
-            // ASIGNACIÓN DE COLORES SEGÚN TU ENUM DE BASE DE DATOS
-            Color colorEstado;
-            String estadoActual = h.getEstado();
-
-            if (estadoActual.equalsIgnoreCase("Limpieza") || estadoActual.equalsIgnoreCase("Mantenimiento")) {
-                colorEstado = new Color(0xF3, 0x9C, 0x12); // Amarillo Naranja de Advertencia
-                card.setBackground(new Color(0xFF, 0xFA, 0xE6)); // Fondo sutilmente amarillo
-            } else if (estadoActual.equalsIgnoreCase("Ocupada")) {
-                colorEstado = new Color(0xC6, 0x28, 0x28); // Rojo
-            } else { // 'Libre'
-                colorEstado = new Color(0x2E, 0x7D, 0x32); // Verde
-            }
-
-            card.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createMatteBorder(0, 5, 0, 0, colorEstado),
-                    BorderFactory.createEmptyBorder(15, 15, 15, 15)
-            ));
-
-            JLabel lblNum = new JLabel("Habitación " + h.getNumHabitacion());
-            lblNum.setFont(new Font("Segoe UI", Font.BOLD, 16));
-            lblNum.setForeground(new Color(0x1A, 0x27, 0x44));
-
-            JPanel datosPanel = new JPanel(new GridLayout(5, 1, 3, 3));
-            datosPanel.setOpaque(false);
-            datosPanel.add(new JLabel("Tipo: " + h.getTipo()));
-            datosPanel.add(new JLabel("Piso: " + h.getPiso()));
-            datosPanel.add(new JLabel("Capacidad: " + h.getNumCapacidad() + " pers."));
-            datosPanel.add(new JLabel("Precio/Hr: $" + h.getPrecioHora()));
-            
-            // Etiqueta visual del estado de la habitación
-            JLabel lblEstado = new JLabel("Estado: " + (estadoActual.equalsIgnoreCase("Limpieza") ? "MANTENIMIENTO" : estadoActual.toUpperCase()));
-            lblEstado.setFont(new Font("Segoe UI", Font.BOLD, 11));
-            lblEstado.setForeground(colorEstado);
-            datosPanel.add(lblEstado);
-
-            JButton btnModificar = new JButton("Gestionar");
-            btnModificar.setFont(new Font("Segoe UI", Font.BOLD, 12));
-            btnModificar.setForeground(new Color(0x1A, 0x27, 0x44));
-            btnModificar.addActionListener(e -> {
-                ModificarHabitacion dialog = new ModificarHabitacion((Frame) SwingUtilities.getWindowAncestor(this), h);
-                dialog.setVisible(true);
-                refrescarGrid();
-            });
-
-            card.add(lblNum, BorderLayout.NORTH);
-            card.add(datosPanel, BorderLayout.CENTER);
-            card.add(btnModificar, BorderLayout.SOUTH);
-
-            gridPanel.add(card);
+            gridPanel.add(crearTarjetaHabitacion(h));
         }
 
         if (coincidencias == 0) {
-            JLabel lblVacio = new JLabel("No se encontraron habitaciones con los filtros aplicados.", SwingConstants.CENTER);
-            lblVacio.setFont(new Font("Segoe UI", Font.ITALIC, 14));
-            lblVacio.setForeground(new Color(0x64, 0x74, 0x8B));
-            gridPanel.add(lblVacio);
+            JPanel vacio = new JPanel(new GridBagLayout());
+            vacio.setOpaque(false);
+            JLabel lblVacio = new JLabel("No se encontraron habitaciones con los filtros aplicados.");
+            lblVacio.setFont(Estilo.regular(13.5f));
+            lblVacio.setForeground(Estilo.MUTED);
+            vacio.add(lblVacio);
+            gridPanel.add(vacio);
         }
 
         gridPanel.revalidate();
         gridPanel.repaint();
+        if (lblConteo != null) {
+            lblConteo.setText(coincidencias + " de " + lista.size() + " habitaciones");
+        }
+    }
+
+    private JPanel crearTarjetaHabitacion(Habitacion h) {
+        String estadoActual = h.getEstado() == null ? "Disponible" : h.getEstado();
+        Color[] colores = Estilo.coloresPildora(estadoActual, "estado");
+        boolean enLimpieza = estadoActual.equalsIgnoreCase("Limpieza") || estadoActual.equalsIgnoreCase("Mantenimiento");
+
+        Color fondo = enLimpieza ? new Color(0xFFFBF3) : Estilo.SUPERFICIE;
+        Color borde = enLimpieza ? new Color(0xF0E2C4) : Estilo.BORDE;
+        Estilo.PanelRedondo card = new Estilo.PanelRedondo(new BorderLayout(0, 8), 18, fondo, borde);
+        card.setBorder(BorderFactory.createEmptyBorder(15, 16, 15, 16));
+        card.setPreferredSize(new Dimension(240, 200));
+
+        // Cabecera: número + píldora de estado
+        JPanel cab = new JPanel(new BorderLayout(8, 0));
+        cab.setOpaque(false);
+        JPanel numWrap = new JPanel();
+        numWrap.setOpaque(false);
+        numWrap.setLayout(new BoxLayout(numWrap, BoxLayout.Y_AXIS));
+        JLabel lblEyebrow = new JLabel("HABITACIÓN");
+        lblEyebrow.setFont(Estilo.negrita(9.5f));
+        lblEyebrow.setForeground(Estilo.MUTED);
+        lblEyebrow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel lblNum = new JLabel(h.getNumHabitacion());
+        lblNum.setFont(Estilo.titulo(25f));
+        lblNum.setForeground(Estilo.TEXTO);
+        lblNum.setAlignmentX(Component.LEFT_ALIGNMENT);
+        numWrap.add(lblEyebrow);
+        numWrap.add(lblNum);
+        cab.add(numWrap, BorderLayout.WEST);
+
+        String textoEstado = estadoActual.equalsIgnoreCase("Limpieza") ? "Limpieza" : estadoActual;
+        JLabel pildora = Estilo.pildora(textoEstado, colores[0], colores[1]);
+        JPanel pildoraWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 2));
+        pildoraWrap.setOpaque(false);
+        pildoraWrap.add(pildora);
+        cab.add(pildoraWrap, BorderLayout.EAST);
+        card.add(cab, BorderLayout.NORTH);
+
+        // Detalles
+        JPanel datosPanel = new JPanel();
+        datosPanel.setOpaque(false);
+        datosPanel.setLayout(new BoxLayout(datosPanel, BoxLayout.Y_AXIS));
+
+        JLabel lblTipoPiso = new JLabel(h.getTipo() + "  ·  Piso " + h.getPiso());
+        lblTipoPiso.setFont(Estilo.negrita(13f));
+        lblTipoPiso.setForeground(Estilo.TEXTO_2);
+        lblTipoPiso.setAlignmentX(Component.LEFT_ALIGNMENT);
+        datosPanel.add(lblTipoPiso);
+        datosPanel.add(Box.createVerticalStrut(3));
+
+        JLabel lblCap = new JLabel("Capacidad para " + h.getNumCapacidad()
+                + (h.getNumCapacidad() == 1 ? " persona" : " personas"));
+        lblCap.setFont(Estilo.regular(12f));
+        lblCap.setForeground(Estilo.MUTED);
+        lblCap.setAlignmentX(Component.LEFT_ALIGNMENT);
+        datosPanel.add(lblCap);
+        datosPanel.add(Box.createVerticalStrut(7));
+
+        JPanel precioPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        precioPanel.setOpaque(false);
+        precioPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel lblPrecio = new JLabel(Estilo.dinero(h.getPrecioHora()));
+        lblPrecio.setFont(Estilo.titulo(18f));
+        lblPrecio.setForeground(Estilo.TEXTO);
+        JLabel lblHora = new JLabel("  / hora");
+        lblHora.setFont(Estilo.regular(11.5f));
+        lblHora.setForeground(Estilo.MUTED);
+        precioPanel.add(lblPrecio);
+        precioPanel.add(lblHora);
+        datosPanel.add(precioPanel);
+        card.add(datosPanel, BorderLayout.CENTER);
+
+        JButton btnModificar = Estilo.fantasma("Gestionar", 0, 34);
+        btnModificar.setFont(Estilo.negrita(12.5f));
+        btnModificar.addActionListener(e -> {
+            ModificarHabitacion dialog = new ModificarHabitacion((Frame) SwingUtilities.getWindowAncestor(this), h);
+            dialog.setVisible(true);
+            refrescarGrid();
+        });
+        card.add(btnModificar, BorderLayout.SOUTH);
+        return card;
     }
 
     private boolean coincideEstado(String estadoActual, String filtro) {
@@ -238,25 +294,5 @@ public class Habitaciones extends JPanel {
             case "Mantenimiento" -> estado.equalsIgnoreCase("Limpieza") || estado.equalsIgnoreCase("Mantenimiento");
             default -> true;
         };
-    }
-
-    private JButton crearBotonAccion(String texto, Color fondo, int ancho) {
-        JButton btn = new JButton(texto) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2d = (Graphics2D) g;
-                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2d.setColor(fondo);
-                g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                super.paintComponent(g);
-            }
-        };
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btn.setForeground(Color.WHITE);
-        btn.setContentAreaFilled(false);
-        btn.setBorderPainted(false);
-        btn.setPreferredSize(new Dimension(ancho, 38));
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        return btn;
     }
 }

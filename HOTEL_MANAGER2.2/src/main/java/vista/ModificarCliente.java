@@ -23,29 +23,53 @@ public class ModificarCliente extends JDialog {
         super(padre, "Modificar Huésped", true);
         this.clienteActual = c;
         this.clienteDAO = new ClienteDAO();
-        setSize(400, 300);
-        setLocationRelativeTo(padre);
+        Estilo.configurarDialogo(this, 440, 400);
         setLayout(new BorderLayout());
+        getContentPane().setBackground(Estilo.SUPERFICIE);
 
-        JPanel form = new JPanel(new GridLayout(4, 1, 5, 5));
-        form.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        form.add(new JLabel("Nombre Completo:"));
+        add(Estilo.cabeceraDialogo("Modificar huésped",
+                "Actualiza los datos de contacto de " + c.getNomCliente() + "."), BorderLayout.NORTH);
+
+        JPanel form = new JPanel();
+        form.setBackground(Estilo.SUPERFICIE);
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
+        form.setBorder(BorderFactory.createEmptyBorder(18, 24, 8, 24));
+
         txtNombre = new JTextField(clienteActual.getNomCliente());
-        form.add(txtNombre);
-        form.add(new JLabel("Documento / Celular:"));
+        Estilo.campo(txtNombre);
+        form.add(Estilo.campoConEtiqueta("Nombre completo", txtNombre));
+        form.add(Box.createVerticalStrut(12));
+
         txtDoc = new JTextField(clienteActual.getNumCliente());
-        form.add(txtDoc);
+        Estilo.campo(txtDoc);
+        form.add(Estilo.campoConEtiqueta("Documento / Celular", txtDoc));
+
         add(form, BorderLayout.CENTER);
 
-        JButton btnActualizar = new JButton("Actualizar");
+        JPanel acciones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        acciones.setBackground(Estilo.SUPERFICIE);
+        acciones.setBorder(BorderFactory.createEmptyBorder(10, 24, 18, 24));
+        JButton btnCancelar = Estilo.fantasma("Cancelar", 104, 40);
+        JButton btnActualizar = Estilo.dorado("Actualizar datos", 156, 42);
+        btnCancelar.addActionListener(e -> dispose());
         btnActualizar.addActionListener(e -> {
-            clienteActual.setNomCliente(txtNombre.getText().trim());
-            clienteActual.setNumCliente(txtDoc.getText().trim());
-            if(clienteDAO.actualizar(clienteActual)) {
+            String nombre = txtNombre.getText().trim();
+            String celular = txtDoc.getText().trim();
+            if (nombre.isEmpty() || celular.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Complete todos los campos.", "Campos incompletos", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            clienteActual.setNomCliente(nombre);
+            clienteActual.setNumCliente(celular);
+            if (clienteDAO.actualizar(clienteActual)) {
                 JOptionPane.showMessageDialog(this, "Actualizado con éxito.");
                 dispose();
+            } else {
+                JOptionPane.showMessageDialog(this, "No se pudo actualizar el huésped.", "Error", JOptionPane.ERROR_MESSAGE);
             }
         });
-        add(btnActualizar, BorderLayout.SOUTH);
+        acciones.add(btnCancelar);
+        acciones.add(btnActualizar);
+        add(acciones, BorderLayout.SOUTH);
     }
 }

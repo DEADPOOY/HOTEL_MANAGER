@@ -22,32 +22,67 @@ public class CrearHabitacion extends JDialog {
     public CrearHabitacion(Frame padre) {
         super(padre, "Nueva Habitación", true);
         habitacionDAO = new HabitacionDAO();
-        setSize(380, 420);
-        setLocationRelativeTo(padre);
-        setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS));
+        Estilo.configurarDialogo(this, 500, 520);
+        setLayout(new BorderLayout());
+        getContentPane().setBackground(Estilo.SUPERFICIE);
 
-        JPanel p = new JPanel(new GridLayout(10, 1, 5, 5));
-        p.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
-        p.add(new JLabel("Número Habitación:"));
+        add(Estilo.cabeceraDialogo("Nueva habitación",
+                "Registra el número, tipo, tarifa y capacidad de la nueva habitación."), BorderLayout.NORTH);
+
+        JPanel form = new JPanel();
+        form.setBackground(Estilo.SUPERFICIE);
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
+        form.setBorder(BorderFactory.createEmptyBorder(18, 24, 8, 24));
+
         txtNum = new JTextField();
-        p.add(txtNum);
-        p.add(new JLabel("Tipo:"));
-        cbTipo = new JComboBox<>(new String[]{"Individual", "Doble", "Triple"});
-        p.add(cbTipo);
-        p.add(new JLabel("Piso:"));
+        Estilo.campo(txtNum);
         txtPiso = new JTextField();
-        p.add(txtPiso);
-        p.add(new JLabel("Precio por Hora:"));
-        txtPrecio = new JTextField();
-        p.add(txtPrecio);
-        p.add(new JLabel("Capacidad Máxima:"));
-        txtCap = new JTextField();
-        p.add(txtCap);
+        Estilo.campo(txtPiso);
+        JPanel fila1 = new JPanel(new GridLayout(1, 2, 14, 0));
+        fila1.setOpaque(false);
+        fila1.setAlignmentX(Component.LEFT_ALIGNMENT);
+        fila1.add(Estilo.campoConEtiqueta("Número de habitación", txtNum));
+        fila1.add(Estilo.campoConEtiqueta("Piso", txtPiso));
+        form.add(fila1);
+        form.add(Box.createVerticalStrut(12));
 
-        add(p);
-        JButton btn = new JButton("Guardar Habitación");
+        cbTipo = new JComboBox<>(new String[]{"Individual", "Doble", "Triple"});
+        Estilo.combo(cbTipo);
+        form.add(Estilo.campoConEtiqueta("Tipo de habitación", cbTipo));
+        form.add(Box.createVerticalStrut(12));
+
+        txtPrecio = new JTextField();
+        Estilo.campo(txtPrecio);
+        txtCap = new JTextField();
+        Estilo.campo(txtCap);
+        JPanel fila2 = new JPanel(new GridLayout(1, 2, 14, 0));
+        fila2.setOpaque(false);
+        fila2.setAlignmentX(Component.LEFT_ALIGNMENT);
+        fila2.add(Estilo.campoConEtiqueta("Precio por hora ($)", txtPrecio));
+        fila2.add(Estilo.campoConEtiqueta("Capacidad máxima", txtCap));
+        form.add(fila2);
+        form.add(Box.createVerticalStrut(10));
+        JLabel nota = new JLabel("La habitación se crea con estado Disponible.");
+        nota.setFont(Estilo.regular(11.5f));
+        nota.setForeground(Estilo.MUTED);
+        nota.setAlignmentX(Component.LEFT_ALIGNMENT);
+        form.add(nota);
+
+        add(form, BorderLayout.CENTER);
+
+        JPanel acciones = new JPanel(new BorderLayout());
+        acciones.setBackground(Estilo.SUPERFICIE);
+        acciones.setBorder(BorderFactory.createEmptyBorder(10, 24, 18, 24));
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        botones.setOpaque(false);
+        JButton btnCancelar = Estilo.fantasma("Cancelar", 104, 40);
+        JButton btn = Estilo.dorado("Guardar habitación", 176, 42);
+        btnCancelar.addActionListener(e -> dispose());
         btn.addActionListener(e -> guardarHabitacion());
-        add(btn);
+        botones.add(btnCancelar);
+        botones.add(btn);
+        acciones.add(botones, BorderLayout.EAST);
+        add(acciones, BorderLayout.SOUTH);
     }
 
     private void guardarHabitacion() {

@@ -26,25 +26,56 @@ public class ModificarHabitacion extends JDialog {
         this.habitacionActual = h;
         this.habitacionDAO = new HabitacionDAO();
 
-        setSize(350, 200);
-        setLocationRelativeTo(parent);
-        setLayout(new BorderLayout(15, 15));
-        ((JPanel)getContentPane()).setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        Estilo.configurarDialogo(this, 440, 470);
+        setLayout(new BorderLayout());
+        getContentPane().setBackground(Estilo.SUPERFICIE);
 
-        JPanel central = new JPanel(new GridLayout(2, 2, 10, 10));
-        central.add(new JLabel("Habitación:"));
-        central.add(new JLabel(h.getNumHabitacion() + " (" + h.getTipo() + ")"));
-        
-        central.add(new JLabel("Estado Actual:"));
-        
+        add(Estilo.cabeceraDialogo("Gestionar habitación",
+                "Hab. " + h.getNumHabitacion() + " · " + h.getTipo()), BorderLayout.NORTH);
+
+        JPanel body = new JPanel();
+        body.setBackground(Estilo.SUPERFICIE);
+        body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
+        body.setBorder(BorderFactory.createEmptyBorder(18, 24, 8, 24));
+
+        // Ficha resumen de la habitación
+        Estilo.PanelRedondo info = new Estilo.PanelRedondo(new GridLayout(4, 2, 12, 6), 14, Estilo.SUPERFICIE_2, Estilo.BORDE);
+        info.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
+        info.setAlignmentX(Component.LEFT_ALIGNMENT);
+        info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 138));
+        info.setPreferredSize(new Dimension(360, 138));
+        info.add(dato("Piso", String.valueOf(h.getPiso())));
+        info.add(dato("Capacidad", h.getNumCapacidad() + (h.getNumCapacidad() == 1 ? " persona" : " personas")));
+        info.add(dato("Precio por hora", Estilo.dinero(h.getPrecioHora())));
+        info.add(dato("Estado actual", h.getEstado() == null ? "Disponible" : h.getEstado()));
+        body.add(info);
+        body.add(Box.createVerticalStrut(16));
+
         // Estados que usa tu BD actual: Disponible, Ocupada, Limpieza
-        cbEstado = new JComboBox<>(new String[]{"Disponible", "Ocupada", "Limpieza"});
-        cbEstado.setSelectedItem(h.getEstado() != null && h.getEstado().equalsIgnoreCase("Libre") ? "Disponible" : h.getEstado());
-        central.add(cbEstado);
+        cbEstado = new JComboBox<>(new String[]{"Disponible", "Ocupada", "Limpieza", "Mantenimiento"});
+        Estilo.combo(cbEstado);
+        if (h.getEstado() != null) {
+            cbEstado.setSelectedItem(h.getEstado().equalsIgnoreCase("Libre") ? "Disponible" : h.getEstado());
+        }
+        body.add(Estilo.campoConEtiqueta("Nuevo estado de la habitación", cbEstado));
+        body.add(Box.createVerticalStrut(8));
 
-        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        btnGuardar = new JButton("Actualizar");
-        btnCancelar = new JButton("Cancelar");
+        JLabel hint = new JLabel("<html>Disponible: lista para reservar · Ocupada: huésped en curso<br>Limpieza / Mantenimiento: fuera de servicio</html>");
+        hint.setFont(Estilo.regular(11.5f));
+        hint.setForeground(Estilo.MUTED);
+        hint.setAlignmentX(Component.LEFT_ALIGNMENT);
+        body.add(hint);
+
+        add(body, BorderLayout.CENTER);
+
+        JPanel acciones = new JPanel(new BorderLayout());
+        acciones.setBackground(Estilo.SUPERFICIE);
+        acciones.setBorder(BorderFactory.createEmptyBorder(8, 24, 18, 24));
+
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        botones.setOpaque(false);
+        btnCancelar = Estilo.fantasma("Cancelar", 104, 40);
+        btnGuardar = Estilo.dorado("Actualizar estado", 172, 42);
 
         btnGuardar.addActionListener(e -> {
             String nuevoEstado = cbEstado.getSelectedItem().toString();
@@ -61,8 +92,22 @@ public class ModificarHabitacion extends JDialog {
         btnCancelar.addActionListener(e -> dispose());
         botones.add(btnCancelar);
         botones.add(btnGuardar);
+        acciones.add(botones, BorderLayout.EAST);
+        add(acciones, BorderLayout.SOUTH);
+    }
 
-        add(central, BorderLayout.CENTER);
-        add(botones, BorderLayout.SOUTH);
+    private JPanel dato(String etiqueta, String valor) {
+        JPanel p = new JPanel(new BorderLayout());
+        p.setOpaque(false);
+        JLabel l = new JLabel(etiqueta);
+        l.setFont(Estilo.regular(12f));
+        l.setForeground(Estilo.MUTED);
+        JLabel v = new JLabel(valor);
+        v.setFont(Estilo.negrita(12.5f));
+        v.setForeground(Estilo.TEXTO);
+        v.setHorizontalAlignment(SwingConstants.RIGHT);
+        p.add(l, BorderLayout.WEST);
+        p.add(v, BorderLayout.EAST);
+        return p;
     }
 }

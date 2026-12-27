@@ -1,1 +1,3 @@
-/HOTEL_MANAGER2/target/
+/HOTEL_MANAGER2.2/target/
+*.class
+.DS_Store
