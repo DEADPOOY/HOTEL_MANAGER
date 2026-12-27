@@ -94,4 +94,4 @@ Sin `datos_demo.sql` solo existe `admin` / `holamundito`, con cambio de contrase
 
 - Las reservas activas se cierran automáticamente al consultar reservaciones o el historial cuando su `fecha_fin` ya pasó; la habitación se libera y pasa a estado *Limpieza*.
 - Los estados de habitación son *Disponible*, *Ocupada*, *Limpieza* y *Mantenimiento* (columna `VARCHAR(50)` en el esquema actual).
-- La carpeta `docs/` contiene la landing (HTML/CSS/JS autocontenidos, fuentes locales y capturas reales) que se publica en la rama `gh-pages`.
+- La carpeta `docs/` contiene la landing (HTML/CSS/JS autocontenidos, fuentes locales, capturas reales y una **demo interactiva** que simula la app en el navegador) que se publica en la rama `gh-pages`.
