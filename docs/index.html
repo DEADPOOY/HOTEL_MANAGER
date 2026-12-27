@@ -166,30 +166,6 @@ code,kbd{font-family:var(--mono)}
 .aviso svg{width:20px;height:20px;color:var(--enlace);flex:none;margin-top:.15rem}
 .aviso strong{color:var(--texto)}
 
-/* galería */
-.galeria{display:grid;grid-template-columns:repeat(12,1fr);gap:1.1rem}
-.shot{position:relative;display:block;border:1px solid var(--borde);border-radius:var(--radio-lg);background:var(--superficie);overflow:hidden;box-shadow:var(--sombra);transition:transform var(--trans),box-shadow var(--trans),border-color var(--trans)}
-.shot:hover{transform:translateY(-4px);box-shadow:var(--sombra-media);border-color:var(--oro-borde)}
-.shot-btn{all:unset;display:block;width:100%;cursor:zoom-in}
-.shot-btn:focus-visible{outline:3px solid var(--btn);outline-offset:-3px;border-radius:var(--radio-lg)}
-.shot img{width:100%;object-fit:cover;object-position:top center;aspect-ratio:1370/810;transition:transform .5s cubic-bezier(.2,.7,.3,1);background:var(--superficie-3)}
-.shot:hover img{transform:scale(1.02)}
-.shot figcaption{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.78rem 1rem;font-size:.88rem;font-weight:650;color:var(--texto);line-height:1.35}
-.shot figcaption small{display:block;font-weight:500;color:var(--suave);font-size:.77rem;margin-top:.1rem}
-.shot .lupa{width:30px;height:30px;border-radius:9px;background:var(--superficie-2);border:1px solid var(--borde);color:var(--suave);display:grid;place-items:center;flex:none}
-.shot .lupa svg{width:15px;height:15px}
-.g-12{grid-column:span 12}.g-7{grid-column:span 7}.g-5{grid-column:span 5}.g-6{grid-column:span 6}.g-4{grid-column:span 4}.g-8{grid-column:span 8}
-.subcab{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:2.4rem 0 1rem}
-.subcab h3{font-size:1.32rem;margin:0}
-.subcab p{margin:0;color:var(--suave);font-size:.9rem}
-.shot.marca{background:linear-gradient(150deg,#0d1a2e,#1d3557);border-color:transparent}
-.shot.marca .shot-btn{display:flex;align-items:center;justify-content:center;aspect-ratio:1370/810}
-.shot.marca img{width:auto;height:auto;max-width:74%;max-height:74%;aspect-ratio:auto;object-fit:contain;border-radius:12px;background:transparent;box-shadow:0 24px 50px -22px rgba(0,0,0,.8)}
-.shot.logincard img{aspect-ratio:1370/810;object-fit:contain;background:linear-gradient(150deg,#0d1a2e,#1d3557)}
-.shot.dialogo{background:linear-gradient(165deg,var(--superficie-2),var(--superficie-3))}
-.shot.dialogo img{aspect-ratio:10/10.4;object-fit:contain;object-position:center;padding:1rem 1rem .3rem;background:transparent}
-.shot.dialogo:hover img{transform:translateY(-3px) scale(1.01)}
-
 /* funciones */
 .func-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
 .func-panel{border:1px solid var(--borde);border-radius:var(--radio-xl);background:var(--superficie);box-shadow:var(--sombra);padding:clamp(1.4rem,3vw,2rem);position:relative;overflow:hidden}
@@ -284,16 +260,6 @@ code,kbd{font-family:var(--mono)}
 .pie a.enlace-pie{display:block;color:#e7edf6;text-decoration:none;font-size:.9rem;padding:.22rem 0;opacity:.86}
 .pie a.enlace-pie:hover{opacity:1;color:#e9c97b}
 .pie-base{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.9rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.12);font-size:.8rem;color:#93a6bf}
-
-/* lightbox */
-.lightbox{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;padding:1.2rem;background:rgba(4,9,18,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.lightbox img{max-width:min(1240px,94vw);max-height:78vh;border-radius:14px;border:1px solid rgba(255,255,255,.16);box-shadow:0 40px 90px -30px rgba(0,0,0,.85);object-fit:contain;background:#0c1628}
-.lightbox-pie{display:flex;align-items:center;gap:1rem;color:#eef2f8;font-size:.9rem;font-weight:600;flex-wrap:wrap;justify-content:center;text-align:center}
-.lightbox-pie small{display:block;font-weight:450;color:#93a6bf;font-size:.8rem;margin-top:.1rem}
-.lightbox button{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:1.1rem;transition:background var(--trans)}
-.lightbox button:hover{background:rgba(255,255,255,.2)}
-.lightbox .cerrar{position:absolute;top:1rem;right:1rem}
-.lightbox-nav{display:flex;gap:.6rem}
 
 /* demo interactiva */
 .hero-nota{margin:-.55rem 0 1.15rem;font-size:.8rem;color:#93a6bf}
@@ -497,14 +463,11 @@ code,kbd{font-family:var(--mono)}
   .cifras,.credenciales{grid-template-columns:repeat(2,minmax(0,1fr))}
   .arq,.ingenieria,.proyecto{grid-template-columns:repeat(2,minmax(0,1fr))}
   .arq-paso:not(:last-child)::after{display:none}
-  .g-7,.g-5,.g-6,.g-8,.g-4{grid-column:span 6}
-  .g-12{grid-column:span 12}
   .func-grid{grid-template-columns:1fr}
   .flotante-a{right:0;top:24px}
   .flotante-b{left:0;bottom:18px}
 }
 @media (max-width:680px){
-  .g-7,.g-5,.g-6,.g-8,.g-4{grid-column:span 12}
   .func-lista{grid-template-columns:1fr}
   .pie-in{grid-template-columns:1fr;gap:1.4rem}
   .flotante{position:static;margin-top:.8rem;animation:none;width:fit-content}
@@ -513,7 +476,6 @@ code,kbd{font-family:var(--mono)}
   .top .btn.chico{padding:.5rem .8rem;font-size:.8rem}
   .top-acc{gap:.35rem}
   .icono-btn{width:36px;height:36px}
-  .subcab{margin-top:1.8rem}
 }
 @media (max-width:480px){
   .cifras,.credenciales,.arq,.ingenieria,.proyecto{grid-template-columns:1fr}
@@ -539,7 +501,6 @@ code,kbd{font-family:var(--mono)}
     </a>
     <nav class="nav" aria-label="Secciones">
       <a href="#demo">Demo</a>
-      <a href="#capturas">Capturas</a>
       <a href="#funciones">Funciones</a>
       <a href="#arquitectura">Arquitectura</a>
       <a href="#empezar">Cómo ejecutarlo</a>
@@ -574,9 +535,9 @@ code,kbd{font-family:var(--mono)}
           <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
           Probar demo en vivo
         </a>
-        <a class="btn tenue" href="#capturas">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-          Ver capturas reales
+        <a class="btn tenue" href="#empezar">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          Cómo ejecutarlo
         </a>
       </div>
       <p class="hero-nota">Demo interactiva en el navegador · Sin instalar · La app completa es Java + MySQL</p>
@@ -775,126 +736,6 @@ code,kbd{font-family:var(--mono)}
   </div>
 </section>
 
-<!-- CAPTURAS -->
-<section class="seccion" id="capturas">
-  <div class="wrap">
-    <div class="cab">
-      <p class="eyebrow">Capturas reales</p>
-      <h2>Así se ve HOT-MAN por dentro</h2>
-      <p>Capturas reales de la aplicación en ejecución. Haz clic en cualquiera para ampliarla y recorrer la galería con el teclado.</p>
-    </div>
-    <div class="galeria" id="galeria">
-      <figure class="shot g-12 reveal" style="margin:0">
-        <button class="shot-btn" type="button" data-full="capturas/dashboard.png" data-titulo="Panel principal" data-texto="Resumen operativo con habitaciones totales, disponibles, ocupadas, reservas activas, dona de ocupación y lista de reservas en curso.">
-          <img src="capturas/dashboard.png" alt="Panel principal de HOT-MAN" loading="lazy">
-        </button>
-        <figcaption><span>Panel principal<small>Métricas, ocupación y reservas activas en tiempo real</small></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></span></figcaption>
-      </figure>
-
-      <figure class="shot g-6 reveal" style="margin:0">
-        <button class="shot-btn" type="button" data-full="capturas/reservaciones.png" data-titulo="Reservaciones activas" data-texto="Tabla de estancias en curso con huésped, habitación, tipo, inicio, fin, horas, total y estado. Desde aquí se crea una nueva reservación o se cancela la seleccionada.">
-          <img src="capturas/reservaciones.png" alt="Módulo de reservaciones activas" loading="lazy">
-        </button>
-        <figcaption><span>Reservaciones activas<small>Estancias en curso con total y cancelación en un clic</small></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></span></figcaption>
-      </figure>
-
-      <figure class="shot g-6 reveal" style="margin:0">
-        <button class="shot-btn" type="button" data-full="capturas/habitaciones.png" data-titulo="Habitaciones" data-texto="Rejilla de tarjetas por habitación con su número, tipo, piso, capacidad, precio por hora y estado. Los filtros permiten buscar por número, piso o estado.">
-          <img src="capturas/habitaciones.png" alt="Módulo de habitaciones con tarjetas por estado" loading="lazy">
-        </button>
-        <figcaption><span>Habitaciones<small>Tarjetas por estado y filtros por número, piso y estado</small></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></span></figcaption>
-      </figure>
-
-      <figure class="shot g-4 reveal" style="margin:0">
-        <button class="shot-btn" type="button" data-full="capturas/huespedes.png" data-titulo="Huéspedes" data-texto="Directorio de clientes registrados con búsqueda en vivo por nombre o número de teléfono, y doble clic para editar sus datos.">
-          <img src="capturas/huespedes.png" alt="Directorio de huéspedes" loading="lazy">
-        </button>
-        <figcaption><span>Huéspedes<small>Directorio con búsqueda en vivo</small></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></span></figcaption>
-      </figure>
-
-      <figure class="shot g-4 reveal" style="margin:0">
-        <button class="shot-btn" type="button" data-full="capturas/reportes.png" data-titulo="Reportes e historial" data-texto="Ingresos brutos sin reservaciones canceladas, conteo de reservas por estado y tabla con todo el historial. El botón Descargar historial exporta un archivo CSV.">
-          <img src="capturas/reportes.png" alt="Reportes e historial de reservaciones" loading="lazy">
-        </button>
-        <figcaption><span>Reportes / Historial<small>Ingresos, auditoría y exportación CSV</small></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></span></figcaption>
-      </figure>
-
-      <figure class="shot g-4 reveal" style="margin:0">
-        <button class="shot-btn" type="button" data-full="capturas/usuarios.png" data-titulo="Personal y usuarios" data-texto="Cuentas con acceso al sistema, su rol asignado y si ya completaron el primer inicio de sesión. Solo el administrador puede dar de alta o revocar usuarios.">
-          <img src="capturas/usuarios.png" alt="Control de usuarios y roles" loading="lazy">
-        </button>
-        <figcaption><span>Personal / Usuarios<small>Roles, primer ingreso y revocación de acceso</small></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></span></figcaption>
-      </figure>
-
-      <figure class="shot g-7 logincard reveal" style="margin:0">
-        <button class="shot-btn" type="button" data-full="capturas/login.png" data-titulo="Inicio de sesión" data-texto="Pantalla dividida: a la izquierda la identidad de marca HOT-MAN y sus beneficios; a la derecha el formulario de acceso con aviso de primer ingreso.">
-          <img src="capturas/login.png" alt="Pantalla de inicio de sesión de HOT-MAN" loading="lazy">
-        </button>
-        <figcaption><span>Inicio de sesión<small>Identidad de marca y acceso por rol con validaciones</small></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></span></figcaption>
-      </figure>
-
-      <figure class="shot g-5 marca reveal" style="margin:0">
-        <button class="shot-btn" type="button" data-full="capturas/splash.png" data-titulo="Pantalla de carga" data-texto="Ventana de bienvenida con esquinas redondeadas, marca HOT-MAN y barra de progreso dorada mientras se cargan los módulos del sistema.">
-          <img src="capturas/splash.png" alt="Pantalla de carga de HOT-MAN" loading="lazy">
-        </button>
-        <figcaption><span>Pantalla de carga<small>Bienvenida con barra de progreso propia</small></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></span></figcaption>
-      </figure>
-    </div>
-
-    <div class="subcab">
-      <div>
-        <h3>Diálogos de la aplicación</h3>
-        <p>Formularios reales para reservar, gestionar habitaciones y administrar huéspedes y usuarios.</p>
-      </div>
-      <a class="btn sec chico" href="#empezar">Ver cómo ejecutarlo</a>
-    </div>
-
-    <div class="galeria">
-      <figure class="shot g-4 dialogo reveal" style="margin:0">
-        <button class="shot-btn" type="button" data-full="capturas/dialogo-nueva-reservacion.png" data-titulo="Nueva reservación" data-texto="Se elige huésped y habitación disponible, se escriben las horas (o se usan los atajos de 2, 4, 6 y 8 h) y el resumen calcula el total en vivo antes de confirmar.">
-          <img src="capturas/dialogo-nueva-reservacion.png" alt="Diálogo de nueva reservación con total calculado en vivo" loading="lazy">
-        </button>
-        <figcaption><span>Nueva reservación<small>Total en vivo, duración rápida y resumen de la estancia</small></span></figcaption>
-      </figure>
-
-      <figure class="shot g-4 dialogo reveal" style="margin:0">
-        <button class="shot-btn" type="button" data-full="capturas/dialogo-nueva-habitacion.png" data-titulo="Nueva habitación" data-texto="Alta de habitación con número, piso, tipo, precio por hora y capacidad máxima. Valida que no exista otra habitación con el mismo número en el mismo piso.">
-          <img src="capturas/dialogo-nueva-habitacion.png" alt="Diálogo de nueva habitación" loading="lazy">
-        </button>
-        <figcaption><span>Nueva habitación<small>Validación de duplicados por número y piso</small></span></figcaption>
-      </figure>
-
-      <figure class="shot g-4 dialogo reveal" style="margin:0">
-        <button class="shot-btn" type="button" data-full="capturas/dialogo-gestionar-habitacion.png" data-titulo="Gestionar habitación" data-texto="Ficha con piso, capacidad, precio y estado actual, más un selector para cambiar el estado entre Disponible, Ocupada, Limpieza y Mantenimiento.">
-          <img src="capturas/dialogo-gestionar-habitacion.png" alt="Diálogo para gestionar el estado de una habitación" loading="lazy">
-        </button>
-        <figcaption><span>Gestionar habitación<small>Cambio de estado a Disponible, Ocupada, Limpieza o Mantenimiento</small></span></figcaption>
-      </figure>
-
-      <figure class="shot g-4 dialogo reveal" style="margin:0">
-        <button class="shot-btn" type="button" data-full="capturas/dialogo-nuevo-huesped.png" data-titulo="Nuevo huésped" data-texto="Captura el nombre completo y el celular del cliente. El huésped queda disponible de inmediato para asignarle una reservación.">
-          <img src="capturas/dialogo-nuevo-huesped.png" alt="Diálogo de registro de nuevo huésped" loading="lazy">
-        </button>
-        <figcaption><span>Nuevo huésped<small>Alta rápida con datos de contacto</small></span></figcaption>
-      </figure>
-
-      <figure class="shot g-4 dialogo reveal" style="margin:0">
-        <button class="shot-btn" type="button" data-full="capturas/dialogo-modificar-huesped.png" data-titulo="Modificar huésped" data-texto="Edición de los datos de contacto de un huésped existente, con validación de campos vacíos antes de actualizar en la base de datos.">
-          <img src="capturas/dialogo-modificar-huesped.png" alt="Diálogo para modificar un huésped" loading="lazy">
-        </button>
-        <figcaption><span>Modificar huésped<small>Edición de nombre y celular</small></span></figcaption>
-      </figure>
-
-      <figure class="shot g-4 dialogo reveal" style="margin:0">
-        <button class="shot-btn" type="button" data-full="capturas/dialogo-nuevo-usuario.png" data-titulo="Registrar colaborador" data-texto="Alta de usuarios con rol de Administrador, Recepcionista o Analista y contraseña temporal; el sistema pedirá cambiarla en el primer inicio de sesión.">
-          <img src="capturas/dialogo-nuevo-usuario.png" alt="Diálogo de registro de usuario" loading="lazy">
-        </button>
-        <figcaption><span>Registrar colaborador<small>Rol, contraseña temporal y cambio obligatorio</small></span></figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
 <!-- FUNCIONES -->
 <section class="seccion" id="funciones">
   <div class="wrap">
@@ -1080,7 +921,7 @@ code,kbd{font-family:var(--mono)}
       <div class="tarjeta reveal">
         <span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg></span>
         <h3>Código abierto en GitHub</h3>
-        <p>Fuente, esquema SQL y datos demo en <a href="https://github.com/DEADPOOY/HOTEL_MANAGER" target="_blank" rel="noopener">DEADPOOY/HOTEL_MANAGER</a>. Las capturas son de la app real.</p>
+        <p>Fuente, esquema SQL y datos demo en <a href="https://github.com/DEADPOOY/HOTEL_MANAGER" target="_blank" rel="noopener">DEADPOOY/HOTEL_MANAGER</a>. La captura del inicio es real.</p>
       </div>
       <div class="tarjeta reveal">
         <span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span>
@@ -1127,7 +968,6 @@ code,kbd{font-family:var(--mono)}
       <div>
         <h4>Explorar</h4>
         <a class="enlace-pie" href="#demo">Demo interactiva</a>
-        <a class="enlace-pie" href="#capturas">Capturas de la app</a>
         <a class="enlace-pie" href="#funciones">Funciones por rol</a>
         <a class="enlace-pie" href="#arquitectura">Arquitectura y stack</a>
         <a class="enlace-pie" href="#empezar">Cómo ejecutarlo</a>
@@ -1151,18 +991,6 @@ code,kbd{font-family:var(--mono)}
   <div class="demo-dialog" id="demo-dialog" role="dialog" aria-modal="true" aria-labelledby="demo-dialog-titulo"></div>
 </div>
 <div class="demo-toast" id="demo-toast" role="status" aria-live="polite" hidden><i aria-hidden="true"></i><span id="demo-toast-txt"></span></div>
-
-<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Captura ampliada">
-  <button class="cerrar" id="lb-cerrar" type="button" aria-label="Cerrar">✕</button>
-  <img id="lb-img" src="" alt="">
-  <div class="lightbox-pie">
-    <div><span id="lb-titulo"></span><small id="lb-texto"></small></div>
-    <div class="lightbox-nav">
-      <button id="lb-prev" type="button" aria-label="Captura anterior">←</button>
-      <button id="lb-next" type="button" aria-label="Siguiente captura">→</button>
-    </div>
-  </div>
-</div>
 
 <script>
 (function () {
@@ -1194,35 +1022,6 @@ code,kbd{font-family:var(--mono)}
       try { localStorage.setItem(CLAVE_TEMA, nuevo); } catch (e) {}
     });
   }
-
-  // Lightbox de la galería
-  var botones = Array.prototype.slice.call(document.querySelectorAll('.shot-btn'));
-  var lb = document.getElementById('lightbox');
-  var lbImg = document.getElementById('lb-img');
-  var lbTitulo = document.getElementById('lb-titulo');
-  var lbTexto = document.getElementById('lb-texto');
-  var actual = 0;
-  function pintar(i) {
-    actual = (i + botones.length) % botones.length;
-    var b = botones[actual];
-    lbImg.src = b.getAttribute('data-full');
-    lbImg.alt = b.querySelector('img') ? b.querySelector('img').alt : '';
-    lbTitulo.textContent = b.getAttribute('data-titulo') || '';
-    lbTexto.textContent = b.getAttribute('data-texto') || '';
-  }
-  function abrir(i) { pintar(i); lb.hidden = false; document.body.style.overflow = 'hidden'; document.getElementById('lb-cerrar').focus(); }
-  function cerrar() { lb.hidden = true; document.body.style.overflow = ''; if (botones[actual]) botones[actual].focus(); }
-  botones.forEach(function (b, i) { b.addEventListener('click', function () { abrir(i); }); });
-  document.getElementById('lb-cerrar').addEventListener('click', cerrar);
-  document.getElementById('lb-prev').addEventListener('click', function () { pintar(actual - 1); });
-  document.getElementById('lb-next').addEventListener('click', function () { pintar(actual + 1); });
-  lb.addEventListener('click', function (e) { if (e.target === lb) cerrar(); });
-  document.addEventListener('keydown', function (e) {
-    if (lb.hidden) return;
-    if (e.key === 'Escape') cerrar();
-    if (e.key === 'ArrowLeft') pintar(actual - 1);
-    if (e.key === 'ArrowRight') pintar(actual + 1);
-  });
 
   // Animación de aparición suave (sin JS las secciones ya son visibles)
   var revelables = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
